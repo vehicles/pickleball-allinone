@@ -1,6 +1,6 @@
 // =====================================================================
-// THỂ THỨC THI ĐẤU BỔ SUNG · trang giải Tam Điệp (MLP ?giai=)
-// Thể thức do BTC chọn trên Tam Điệp PickleHub (sự kiện → "Thể thức thi đấu").
+// THỂ THỨC THI ĐẤU · trang riêng của giải trên GiảiPick (giai.html?giai=)
+// Thể thức BTC chọn khi tạo giải trên trang chủ, đổi lại được ở tab Điều hành.
 // mlp_wave (MLP cuộn sóng) giữ nguyên code cũ của trang; các thể thức còn lại do file này xử lý.
 // Dùng chung các biến / hàm của trang: appState, saveState, pushMatchScores, isBtcMode, canScoreMatches,
 // escapeHTML, showToast, uiConfirm, renderTeamsView, renderOperationsView, populateTeamSelects,
@@ -1263,7 +1263,7 @@
         // BTC đang gõ trong bảng cấu hình: không vẽ lại kẻo mất số đang nhập
         if (!force && panel.dataset.fmt === currentFormat && panel.contains(document.activeElement)
             && document.activeElement.matches('input, select')) return;
-        const srcText = { page: 'BTC đã chọn cho giải này', hub: 'theo sự kiện trên Tam Điệp PickleHub', default: 'mặc định, BTC đổi được ở ô bên cạnh' }[formatSource()];
+        const srcText = { page: 'BTC đã chọn cho giải này', hub: 'BTC chọn khi tạo giải', default: 'mặc định, BTC đổi được ở ô bên cạnh' }[formatSource()];
         const picker = eventMode ? `
             <div class="flex flex-wrap items-end gap-3">
                 <div class="min-w-[260px] flex-1">
@@ -1273,7 +1273,7 @@
                 <div class="text-xs text-td-textMuted pb-2">Nguồn: <strong>${srcText}</strong></div>
             </div>
             <div class="text-xs text-td-textMuted">${esc(FORMATS[currentFormat].short)}</div>` : `
-            <div class="text-xs text-td-textMuted">Trang này là giải <strong>MLP Tam Điệp Tour 2026</strong> (MLP cuộn sóng). Giải khác: tạo sự kiện trên Tam Điệp PickleHub, chọn thể thức rồi bấm <strong>Điều hành</strong> để mở trang riêng của giải.</div>`;
+            <div class="text-xs text-td-textMuted">Trang này là giải <strong>MLP Tam Điệp Tour 2026</strong> (MLP cuộn sóng). Giải khác: tạo giải trên trang chủ GiảiPick rồi bấm <strong>Điều hành</strong> để mở trang riêng của giải.</div>`;
         if (!isFormatMode()) {
             panel.classList.remove('hidden');
             panel.innerHTML = `<div class="p-4 rounded-2xl bg-teal-50/60 border border-td-primary/25 space-y-2">${picker}${eventMode ? waveKoHtml() : ''}</div>`;
@@ -1605,7 +1605,7 @@
     }
 
     // ---------------------------------------------------------------- thứ hạng chung cuộc (để cập nhật điểm trình về Hub)
-    // Mức cộng / trừ giống hệt bảng "Thành tích" trên Tam Điệp PickleHub (mỗi VĐV).
+    // Mức cộng / trừ giống hệt bảng "Thành tích" trên GiảiPick (mỗi VĐV).
     const RATING_TIERS = {
         champion: { label: 'Vô địch', delta: 0.05 },
         runner: { label: 'Á quân', delta: 0.03 },

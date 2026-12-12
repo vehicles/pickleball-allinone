@@ -1,0 +1,195 @@
+{
+  "_ghi_chu": "ĐOẠN BỔ SUNG cho project Firebase tamdiephub (app GiảiPick). Dán các nhánh aio_* bên dưới vào TRONG khối \"rules\" hiện có, cạnh tam_diep_*, mlp_giai... KHÔNG xóa nhánh cũ. Xóa dòng _ghi_chu trước khi Publish. Quản trị = tam_diep_admins/{uid}; BTC giải = người tạo giải (aio_events/<id>/ownerUid); Trọng tài = aio_referees/{uid} (chung) hoặc aio_giai/<id>/referees/{uid} (theo mã BTC đặt).",
+  "rules": {
+    "aio_events": {
+      ".read": true,
+      "$eid": {
+        ".write": "auth != null && (root.child('tam_diep_admins').child(auth.uid).val() === true || (!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.child('ownerUid').val() === auth.uid && (!newData.exists() || newData.child('ownerUid').val() === auth.uid)))",
+        "title": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+        },
+        "ownerUid": {
+          ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val() || root.child('tam_diep_admins').child(auth.uid).val() === true)"
+        },
+        "banner": {
+          ".validate": "newData.isString() && newData.val().length <= 450000"
+        },
+        "logo": {
+          ".validate": "newData.isString() && newData.val().length <= 130000"
+        },
+        "registrations": {
+          "$rid": {
+            ".write": "!data.exists() && newData.exists()",
+            ".validate": "newData.hasChildren(['id', 'name']) && newData.child('id').val() === $rid"
+          }
+        }
+      }
+    },
+    "aio_players": {
+      ".read": true,
+      ".write": "auth != null && root.child('tam_diep_admins').child(auth.uid).val() === true",
+      "$pid": {
+        ".write": "!data.exists() && newData.exists() && newData.child('status').val() === 'pending'",
+        ".validate": "newData.hasChildren(['id', 'name']) && newData.child('id').val() === $pid"
+      }
+    },
+    "aio_edit_requests": {
+      ".read": "auth != null && root.child('tam_diep_admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('tam_diep_admins').child(auth.uid).val() === true",
+      "$rid": {
+        ".write": "!data.exists() && newData.exists() && newData.child('status').val() === 'pending'"
+      }
+    },
+    "aio_private": {
+      ".read": "auth != null && root.child('tam_diep_admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('tam_diep_admins').child(auth.uid).val() === true",
+      "player_phones": {
+        "$pid": {
+          ".write": "!data.exists() && newData.exists()",
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        }
+      },
+      "reg_phones": {
+        "$eid": {
+          ".read": "auth != null && root.child('aio_events').child($eid).child('ownerUid').val() === auth.uid",
+          "$rid": {
+            ".write": "!data.exists() && newData.exists()",
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          }
+        }
+      }
+    },
+    "aio_referees": {
+      ".read": "auth != null && root.child('tam_diep_admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('tam_diep_admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "aio_giai": {
+      "$eid": {
+        "cup": {
+          ".read": true,
+          ".write": "auth != null && newData.exists() && ((root.child('tam_diep_admins').child(auth.uid).val() === true || root.child('aio_events').child($eid).child('ownerUid').val() === auth.uid) || (root.child('aio_referees').child(auth.uid).val() === true || root.child('aio_giai').child($eid).child('referees').child(auth.uid).val() === true))",
+          ".validate": "newData.hasChild('updatedAt')",
+          "athletes": {
+            "$i": {
+              "phone": {
+                ".validate": false
+              },
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+              }
+            }
+          },
+          "matches": {
+            "$m": {
+              "scoreA": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+              },
+              "scoreB": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+              }
+            }
+          }
+        },
+        "registrations": {
+          ".read": true,
+          ".write": "auth != null && ((root.child('tam_diep_admins').child(auth.uid).val() === true || root.child('aio_events').child($eid).child('ownerUid').val() === auth.uid) || (root.child('aio_referees').child(auth.uid).val() === true || root.child('aio_giai').child($eid).child('referees').child(auth.uid).val() === true))",
+          "$athId": {
+            ".write": "!data.exists() && newData.exists() && root.child('aio_giai').child($eid).child('cup').child('rosterLocked').val() !== true",
+            ".validate": "newData.hasChildren(['id', 'name']) && newData.child('id').val() === $athId",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+            },
+            "phone": {
+              ".validate": false
+            },
+            "avatar": {
+              ".validate": "newData.isString() && newData.val().length <= 150000"
+            },
+            "rating": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10"
+            },
+            "pendingApproval": {
+              ".validate": "newData.val() === true"
+            },
+            "$f": {
+              ".validate": "(newData.isString() && newData.val().length <= 300) || newData.isNumber() || newData.isBoolean()"
+            }
+          }
+        },
+        "athlete_edits": {
+          ".read": true,
+          ".write": "auth != null && ((root.child('tam_diep_admins').child(auth.uid).val() === true || root.child('aio_events').child($eid).child('ownerUid').val() === auth.uid) || (root.child('aio_referees').child(auth.uid).val() === true || root.child('aio_giai').child($eid).child('referees').child(auth.uid).val() === true))",
+          "$athId": {
+            ".write": "newData.exists() && newData.child('updatedAt').val() === now && root.child('aio_giai').child($eid).child('private').child('athlete_phones').child($athId).exists() && newData.parent().parent().child('edit_proofs').child($athId).child('phone').val() === root.child('aio_giai').child($eid).child('private').child('athlete_phones').child($athId).val() && newData.parent().parent().child('edit_proofs').child($athId).child('updatedAt').val() === now",
+            ".validate": "newData.hasChildren(['name', 'updatedAt'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+            },
+            "club": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "gender": {
+              ".validate": "newData.val() === 'Nam' || newData.val() === 'Nữ'"
+            },
+            "rating": {
+              ".validate": "newData.isNumber() && newData.val() >= 1.5 && newData.val() <= 6"
+            },
+            "avatar": {
+              ".validate": "newData.isString() && newData.val().length <= 150000"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "edit_proofs": {
+          ".read": "auth != null && (root.child('tam_diep_admins').child(auth.uid).val() === true || root.child('aio_events').child($eid).child('ownerUid').val() === auth.uid)",
+          ".write": "auth != null && ((root.child('tam_diep_admins').child(auth.uid).val() === true || root.child('aio_events').child($eid).child('ownerUid').val() === auth.uid) || (root.child('aio_referees').child(auth.uid).val() === true || root.child('aio_giai').child($eid).child('referees').child(auth.uid).val() === true))",
+          "$athId": {
+            ".write": "newData.exists() && newData.child('updatedAt').val() === now && root.child('aio_giai').child($eid).child('private').child('athlete_phones').child($athId).exists() && newData.child('phone').val() === root.child('aio_giai').child($eid).child('private').child('athlete_phones').child($athId).val()",
+            "phone": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "private": {
+          ".read": "auth != null && (root.child('tam_diep_admins').child(auth.uid).val() === true || root.child('aio_events').child($eid).child('ownerUid').val() === auth.uid)",
+          ".write": "auth != null && (root.child('tam_diep_admins').child(auth.uid).val() === true || root.child('aio_events').child($eid).child('ownerUid').val() === auth.uid)",
+          "athlete_phones": {
+            "$athId": {
+              ".write": "!data.exists() && newData.exists()",
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            }
+          }
+        },
+        "referees": {
+          ".read": "auth != null && (root.child('tam_diep_admins').child(auth.uid).val() === true || root.child('aio_events').child($eid).child('ownerUid').val() === auth.uid)",
+          ".write": "auth != null && (root.child('tam_diep_admins').child(auth.uid).val() === true || root.child('aio_events').child($eid).child('ownerUid').val() === auth.uid)",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && newData.val() === true && root.child('aio_giai').child($eid).child('private').child('ref_code').exists() && newData.parent().parent().child('ref_proofs').child($uid).val() === root.child('aio_giai').child($eid).child('private').child('ref_code').val()"
+          }
+        },
+        "ref_proofs": {
+          ".write": "auth != null && (root.child('tam_diep_admins').child(auth.uid).val() === true || root.child('aio_events').child($eid).child('ownerUid').val() === auth.uid)",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isString() && newData.val().length <= 12"
+          }
+        }
+      }
+    }
+  }
+}

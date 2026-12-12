@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảng tỷ số livestream · Tam Điệp Pickleball</title>
+    <title>Bảng tỷ số livestream · GiảiPick</title>
     <meta name="robots" content="noindex">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800;900&display=swap" rel="stylesheet">
     <!--
         Lớp phủ tỷ số cho app phát trực tiếp (PRISM Live, Larix, OBS...).
-        Nền trong suốt; đọc tỷ số realtime từ Firebase (nhánh mlp_giai/<mã>/cup, mở công khai để đọc).
+        Nền trong suốt; đọc tỷ số realtime từ Firebase (nhánh aio_giai/<mã>/cup, mở công khai để đọc).
 
         Tham số trên link:
           giai=<mã sự kiện>   bắt buộc
@@ -220,9 +220,9 @@
 <body>
     <div class="wrap">
         <div id="sb" class="sb hidden" aria-live="polite">
-            <div class="logo"><img id="logo" alt="Logo giải" src="td_hub.jpg"></div>
+            <div class="logo"><img id="logo" alt="Logo giải" src="logo.png"></div>
             <div class="main" id="main">
-                <div class="head"><span class="title" id="title">Tam Điệp Pickleball</span><span id="pill" class="pill"></span></div>
+                <div class="head"><span class="title" id="title">GiảiPick</span><span id="pill" class="pill"></span></div>
                 <div id="body"></div>
             </div>
         </div>
@@ -233,7 +233,7 @@
         'use strict';
 
         const DB = 'https://tamdiephub-default-rtdb.asia-southeast1.firebasedatabase.app';
-        const DEFAULT_LOGO = 'td_hub.jpg';
+        const DEFAULT_LOGO = 'logo.png';
         const FORMATS = ['mlp_wave', 'mlp_standard', 'doubles_fixed', 'doubles_balanced', 'singles', 'rotating', 'king_court', 'swiss', 'double_elim'];
         const MLP_GAMES = [
             { key: 'g1', name: 'Đôi nam' },
@@ -422,9 +422,9 @@
 
         function render() {
             const sb = $('sb');
-            const logo = (cup && cup.live && typeof cup.live.logo === 'string' && /^data:image\//.test(cup.live.logo)) ? cup.live.logo : DEFAULT_LOGO;
+            const logo = (cup && cup.live && typeof cup.live.logo === 'string' && /^data:image\//.test(cup.live.logo)) ? cup.live.logo : (ev.logo || DEFAULT_LOGO);
             if ($('logo').getAttribute('src') !== logo) $('logo').setAttribute('src', logo);
-            const title = (cup && cup.live && cup.live.title) || ev.title || 'Tam Điệp Pickleball';
+            const title = (cup && cup.live && cup.live.title) || ev.title || 'GiảiPick';
             $('title').textContent = title;
             if (!cup) return;
             sb.classList.remove('hidden');
@@ -504,7 +504,7 @@
             return root;
         }
 
-        const cupUrl = `${DB}/mlp_giai/${EID}/cup.json`;
+        const cupUrl = `${DB}/aio_giai/${EID}/cup.json`;
         let source = null;
         let pollTimer = null;
 
@@ -536,9 +536,9 @@
         }
 
         async function loadEvent() {
-            const get = (k) => fetch(`${DB}/tam_diep_events/${EID}/${k}.json`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
-            const [title, formatType] = await Promise.all([get('title'), get('formatType')]);
-            ev = { title: typeof title === 'string' ? title : '', formatType: typeof formatType === 'string' ? formatType : '' };
+            const get = (k) => fetch(`${DB}/aio_events/${EID}/${k}.json`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+            const [title, formatType, logo] = await Promise.all([get('title'), get('formatType'), get('logo')]);
+            ev = { title: typeof title === 'string' ? title : '', formatType: typeof formatType === 'string' ? formatType : '', logo: typeof logo === 'string' && /^data:image\//.test(logo) ? logo : '' };
             render();
         }
 
