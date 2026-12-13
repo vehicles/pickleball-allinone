@@ -36,7 +36,7 @@ Nội dung bảng theo thể thức:
 3. **Tên giải trên bảng tỷ số** (không bắt buộc): tên trên hub dài quá thì gõ tên ngắn hơn rồi bấm **Lưu**.
 4. Mỗi sân có một dòng với **📋 Sao chép link**, **▦ Mã QR** và **👁 Xem thử**. Gửi link (hoặc cho quét mã QR) tới người quay sân đó.
 
-Dạng link: `https://vehicles.github.io/giaipick/overlay.html?giai=<mã sự kiện>&san=1`
+Dạng link: `https://vehicles.github.io/pickleball-allinone/overlay.html?giai=<mã sự kiện>&san=1`
 
 > Không cần sửa Firebase Rules: bảng tỷ số chỉ đọc dữ liệu giải đang mở công khai; logo và tên lưu trong cùng nhánh dữ liệu giải mà BTC đã có quyền ghi.
 
